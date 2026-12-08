@@ -1,5 +1,3 @@
-from memory_profiler import profile
-
 from Hirschberg import hirschberg
 
 
@@ -27,7 +25,8 @@ def find_end(v, w, delta, mode="fitting"):
                         M[i][(j - 1) % 2] + delta['-'][w[j - 1]],
                         M[i - 1][j % 2] + delta[v[i - 1]]['-'],
                         M[i - 1][(j - 1) % 2] + delta[v[i - 1]][w[j - 1]]], key = lambda x: x)
-                    M[i][j % 2] = best_sub
+                    # A local match can start again after a negative prefix.
+                    M[i][j % 2] = max(0, best_sub) if mode == "local" else best_sub
                 if mode == "fitting":
                     if (i == len(v)) and (M[i][j % 2] > max_score):
                         max_score = M[i][j % 2]
@@ -61,20 +60,20 @@ def find_start(v, v_end, w, w_end, delta, mode="fitting"):
     return v_start, w_start
 
 
-@profile
 def space_efficient_fitting_align(v, w, delta):
     score, v_end, w_end = find_end(v, w, delta, "fitting")
     v_start, w_start = find_start(v, v_end, w, w_end, delta, "fitting")
-    aligned_v, aligned_w = hirschberg(v[v_start : v_end + 1], w[w_start : w_end + 1])
+    aligned_v, aligned_w = hirschberg(v[v_start : v_end + 1], w[w_start : w_end + 1], delta)
 
     return score, aligned_v, aligned_w
 
 
-@profile
 def space_efficient_local_align(v, w, delta):
     score, v_end, w_end = find_end(v, w, delta, "local")
+    if score == 0:
+        return 0, "", ""
     v_start, w_start = find_start(v, v_end, w, w_end, delta, "local")
-    aligned_v, aligned_w = hirschberg(v[v_start : v_end + 1], w[w_start : w_end + 1])
+    aligned_v, aligned_w = hirschberg(v[v_start : v_end + 1], w[w_start : w_end + 1], delta)
 
     return score, aligned_v, aligned_w
 

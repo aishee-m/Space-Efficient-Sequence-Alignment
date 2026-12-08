@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 from classic import fitting_align, local_align
 from space_efficient import space_efficient_fitting_align, space_efficient_local_align
@@ -13,10 +14,8 @@ if __name__ == "__main__":
 
     print("[INFO] You're running ** {} {} algorithm ** ".format(args.type, args.mode))
     
-    with open(".\\data\\{}.txt".format(args.data), "r") as fp:
-        content = fp.readlines()
-        v = content[0][:-1]
-        w = content[1]
+    data_file = Path(__file__).resolve().parent / "data" / f"{args.data}.txt"
+    v, w = (line.strip() for line in data_file.read_text(encoding="utf-8").splitlines()[:2])
     
     keys = ['A', 'C', 'T', 'G', '-']
     delta = {}

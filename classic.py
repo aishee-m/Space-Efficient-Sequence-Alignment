@@ -1,6 +1,3 @@
-from memory_profiler import profile
-
-
 UP = (-1,0)
 LEFT = (0, -1)
 TOPLEFT = (-1, -1)
@@ -28,7 +25,6 @@ def traceback_fitting(v, w, M, init_j, pointers):
     return ''.join(new_v[::-1]) + '\n'+''.join(new_w[::-1])
 
 
-@profile
 def fitting_align(short, reference, delta):
     """
     Returns the score of the maximum scoring alignment of short and all
@@ -95,7 +91,6 @@ def traceback_local(v, w, M, init_i, init_j, pointers):
     return ''.join(new_v[::-1]) + '\n'+''.join(new_w[::-1])
 
 
-@profile
 def local_align(v, w, delta):
     """
     Returns the score of the maximum scoring alignment of all possible substrings of v and w.
